@@ -6,5 +6,5 @@ imageio-ffmpeg>=0.5
 yt-dlp>=2026.11.23    # reads pages whose player names no playlist
 
 # Tests only
-quickjs>=1.19          # extension JS assertions (tests_js/background.test.js)
+quickjs>=1.19.4          # extension JS assertions (tests_js/background.test.js)
 pyflakes>=3.0          # static check step in verify.sh
