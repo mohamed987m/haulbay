@@ -66,6 +66,17 @@ def claim(text: str, source: str = "README.md") -> str:
     return inline(text)
 
 
+# the app version the buttons download: rebuild and redeploy after every release
+VERSION = re.search(r'__version__ = "([^"]+)"',
+                    (ROOT / "app" / "__init__.py").read_text(encoding="utf-8")).group(1)
+SETUP = f"Haulbay-{VERSION}-setup.exe"
+
+
+def download(name: str) -> str:
+    """The release file itself, so a click starts the download."""
+    return f"{LINKS['releases']}/download/v{VERSION}/{name}"
+
+
 def link(key: str, label: str, cls: str = "") -> str:
     attr = f' class="{cls}"' if cls else ""
     return f'<a{attr} href="{html.escape(LINKS[key])}">{label}</a>'
@@ -350,7 +361,7 @@ def home(missing: list[str]) -> str:
 <div class="two">
 <div><h3><span class="step">1</span> Install the app</h3>
 <div class="buttons"><a class="button main" href="/linux/">Download for Linux</a>
-{link("releases", "Download for Windows<small>Windows 10 / 11</small>", "button main")}</div>
+<a class="button main" href="{html.escape(download(SETUP))}">Download for Windows<small>Windows 10 / 11</small></a></div>
 </div>
 <div><h3><span class="step">2</span> Add it to your browser</h3>
 {browsers(4)}</div>
@@ -457,6 +468,7 @@ The files are on the {link("releases", "download page")}.</p>
 <p>Packages for Ubuntu, Debian, Linux Mint, Fedora, openSUSE and Arch, and an archive for
 any other Linux: <a href="/linux/">install on Linux</a>.</p>
 <h2>Windows</h2>
+<p><a class="button main" href="{html.escape(download(SETUP))}">Download for Windows</a></p>
 <p>{claim("Run `Haulbay-<version>-setup.exe` from the release, then install the "
           "Haulbay add-on in Firefox, or load it in Chrome (below).")}
 {claim("Made for Windows 10 and 11; tested on Windows 11.")}</p>
@@ -482,6 +494,9 @@ LINUX_IDS = ("deb", "fedora", "opensuse", "arch", "other")
 
 
 def linux() -> str:
+    def real(text: str) -> str:     # the README's `<version>` names, as released
+        return text.strip("`").replace("<version>", VERSION)
+
     def name(system: str) -> str:
         return html.escape("A" + system[1:] if system.startswith("any ") else system)
 
@@ -491,12 +506,12 @@ def linux() -> str:
         for key, (system, file, _) in zip(LINUX_IDS, LINUX_ROWS))
     sections = []
     for key, (system, file, command) in zip(LINUX_IDS, LINUX_ROWS):
-        how = (f"<li>Install it:<pre><code>{html.escape(command.strip('`'))}</code></pre></li>"
+        how = (f"<li>Install it:<pre><code>{html.escape(real(command))}</code></pre></li>"
                if command.startswith("`") and command.endswith("`") and command.count("`") == 2
                else f"<li>{inline(command[0].upper() + command[1:])}.</li>")
         sections.append(f"""<h2 id="{key}">{name(system)}</h2>
 <ol>
-<li>Download {inline(file)} from the {link("releases", "download page")}.</li>
+<li>Download <a href="{html.escape(download(real(file)))}"><code>{html.escape(real(file))}</code></a>.</li>
 {how}
 </ol>""")
     body = f"""

@@ -73,6 +73,17 @@ class WebsiteBuildTest(unittest.TestCase):
         for row in build.LINUX_ROWS:
             self.assertIn("| " + " | ".join(row) + " |", readme)
 
+    def test_the_download_buttons_fetch_this_versions_files(self):
+        # a click downloads the file itself, never a page to pick from
+        from app import __version__ as version
+        base = f"{build.LINKS['releases']}/download/v{version}/"
+        pages = html_pages()
+        self.assertIn(f'href="{base}Haulbay-{version}-setup.exe"', pages["index.html"])
+        self.assertIn(f'href="{base}Haulbay-{version}-setup.exe"', pages["install/index.html"])
+        for _, file, _ in build.LINUX_ROWS:
+            name = file.strip("`").replace("<version>", version)
+            self.assertIn(f'href="{base}{name}"', pages["linux/index.html"], name)
+
     def test_the_build_refuses_markdown_it_does_not_know(self):
         for text in ("a *single* star", "an `open code", "a **half"):
             with self.assertRaises(ValueError, msg=text):
