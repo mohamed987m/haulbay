@@ -319,8 +319,10 @@ class GateProfileTest(GateCase):
         self.assertIn(str(logs[0]), p.stdout)
         text = logs[0].read_text()
         self.assertIn("Fatal Python error", text)
-        # "Thread 0x.. [bystander]" and "Current thread 0x.." (faulthandler)
-        self.assertIn("[bystander]", text, "every thread's stack, not only the crashing one")
+        # "Thread 0x.." for the bystander and "Current thread 0x.." (faulthandler);
+        # Python 3.12 prints no thread names, so the bystander is found by its wait
+        self.assertRegex(text, r"(?m)^Thread 0x[0-9a-f]+.*\n(  File .*\n)*  File .* in wait$",
+                         "every thread's stack, not only the crashing one")
         self.assertIn("Current thread 0x", text)
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "prctl is Linux-only")

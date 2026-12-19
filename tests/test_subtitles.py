@@ -328,6 +328,12 @@ def subtitles_shown_by_default(path):
     return shown
 
 
+# the test stream runs at 15 frames a second (tests/fixture_stream.py): a cue
+# within one frame of its time shows on the right frame; ffmpeg 4.4 (Ubuntu
+# 22.04) puts it 0.05 s early, newer ffmpeg on the dot
+ONE_FRAME = 1 / 15
+
+
 def first_cue_into_the_video(path) -> float:
     """Seconds from the video's first frame to its first cue ("Hello" at 1.0)."""
     import re
@@ -387,14 +393,14 @@ class InsideTheVideoTest(unittest.TestCase):
         _e, job = self.run_job(self.base, "/subs_en.m3u8")
         self.assertTrue(job.path.endswith(".mp4"))
         self.assertEqual(subtitle_tracks(job.path), [("mov_text", "eng")])
-        self.assertAlmostEqual(first_cue_into_the_video(job.path), 1.0, delta=0.05)
+        self.assertAlmostEqual(first_cue_into_the_video(job.path), 1.0, delta=ONE_FRAME)
         self.assertEqual(cues_of(job.path).count("Over the edge"), 1)
 
     def test_convert_off_saves_an_mkv_with_the_webvtt_track(self):
         _e, job = self.run_job(self.ts_base, "/subs_en.m3u8", convert=False)
         self.assertTrue(job.path.endswith(".mkv"), job.path)
         self.assertEqual(subtitle_tracks(job.path), [("webvtt", "eng")])
-        self.assertAlmostEqual(first_cue_into_the_video(job.path), 1.0, delta=0.05)
+        self.assertAlmostEqual(first_cue_into_the_video(job.path), 1.0, delta=ONE_FRAME)
 
     def test_the_mp4_track_is_shown_without_turning_it_on(self):
         # a normal user may not know how to turn the subtitle on
@@ -430,7 +436,7 @@ class InsideTheVideoTest(unittest.TestCase):
         _e, job = self.run_job(self.base, "/page/ep-en.srt")
         self.assertTrue(job.path.endswith(".mp4"))
         self.assertEqual(subtitle_tracks(job.path), [("mov_text", "eng")])
-        self.assertAlmostEqual(first_cue_into_the_video(job.path), 1.0, delta=0.05)
+        self.assertAlmostEqual(first_cue_into_the_video(job.path), 1.0, delta=ONE_FRAME)
         self.assertIn("Bye", cues_of(job.path))
 
     def test_a_page_vtt_file_with_convert_off_gives_an_mkv(self):
@@ -442,7 +448,7 @@ class InsideTheVideoTest(unittest.TestCase):
         _e, job = self.run_job(self.base, "/page/ep-en.vtt", mode="range", start=4.5, end=7.5)
         self.assertNotIn("Hello", cues_of(job.path))
         first = job.saved_range[0] if job.saved_range else 4.5
-        self.assertAlmostEqual(first_cue_into_the_video(job.path), 5.0 - first, delta=0.05)
+        self.assertAlmostEqual(first_cue_into_the_video(job.path), 5.0 - first, delta=ONE_FRAME)
 
     def test_a_web_page_instead_of_subtitles_keeps_the_video(self):
         _e, job = self.run_job(self.base, "/page/notsubs.vtt")
@@ -455,7 +461,7 @@ class InsideTheVideoTest(unittest.TestCase):
         text = cues_of(job.path)
         self.assertNotIn("Hello", text)            # before the saved part
         first = job.saved_range[0] if job.saved_range else 4.5
-        self.assertAlmostEqual(first_cue_into_the_video(job.path), 5.0 - first, delta=0.05)
+        self.assertAlmostEqual(first_cue_into_the_video(job.path), 5.0 - first, delta=ONE_FRAME)
 
     def test_a_quit_while_the_subtitles_are_read_ends_cancelled(self):
         # only Quit stops a save

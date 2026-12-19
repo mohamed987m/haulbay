@@ -27,5 +27,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install quickjs
+      # the doctor step reads the installed connection; --no-pip keeps .venv out
+      # of the checkout (test_install expects none) and uses the Python above
+      - name: install from this checkout
+        run: ./install.sh --real --no-pip --no-desktop
       - name: run verify.sh
         run: xvfb-run -a ./verify.sh --quiet

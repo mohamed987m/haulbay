@@ -71,6 +71,30 @@ class LayoutCase(unittest.TestCase):
         settle(self.qt, 2)
 
 
+class CheckerTest(LayoutCase):
+    def test_a_clipped_button_in_a_nested_row_is_found(self):
+        # the checker asks layouts for their widgets (never their items, which
+        # crashed PySide 6.12); a button squeezed inside a nested row still counts
+        from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+        from layout_check import clipping_problems
+        dialog = QDialog()
+        outer = QVBoxLayout(dialog)
+        row = QHBoxLayout()
+        outer.addLayout(row)
+        squeezed = QPushButton("A button with a long label that cannot fit")
+        squeezed.setMaximumWidth(40)
+        row.addWidget(squeezed)
+        row.addWidget(QPushButton("B"))
+        outer.addWidget(QLabel("fine"))
+        dialog.resize(300, 120)
+        dialog.show()
+        settle(self.qt, 2)
+        problems = clipping_problems(dialog)
+        self.drop(dialog)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("A button with a long label", problems[0])
+
+
 class SettingsLayoutTest(LayoutCase):
     def test_settings_dialog_clips_nothing(self):
         from app.ui.settings import SettingsDialog

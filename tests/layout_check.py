@@ -14,10 +14,10 @@ A label that is elided on purpose carries the `ELIDED_PROPERTY` property
 
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRect
+from PySide6.QtCore import QEvent, QRect, Qt
 from PySide6.QtWidgets import (
     QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QLabel,
-    QLayout, QLineEdit, QScrollArea, QWidget,
+    QLayout, QLineEdit, QMainWindow, QScrollArea, QWidget,
 )
 
 from app.ui.layout import ELIDED_PROPERTY
@@ -37,20 +37,18 @@ def describe(widget) -> str:
     return f"{type(widget).__name__} {text[:60]!r}"
 
 
-def _layout_widgets(layout) -> list:
-    # PySide can hand back a QSpacerItem for QMainWindow's private layout
-    if not isinstance(layout, QLayout) or not hasattr(layout, "count"):
-        return []
-    out = []
-    for i in range(layout.count()):
-        item = layout.itemAt(i)
-        if item is None or item.spacerItem() is not None:
-            continue
-        if item.widget() is not None:
-            out.append(item.widget())
-        elif isinstance(item.layout(), QLayout):
-            out += _layout_widgets(item.layout())
-    return out
+def _managed_widgets(owner) -> list:
+    """The child widgets that `owner`'s layouts place. Layout items are never
+    read: they are not QObjects, so PySide 6.12 handed back stale wrappers of
+    another type for them (the same itemAt() entry once a layout, then a
+    spacer) and any call on one crashed (Linux). Layouts are QObjects, and
+    indexOf(widget) asks them directly. QMainWindow's private layout places
+    its direct children (central area, bars, docks)."""
+    children = owner.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly)
+    if isinstance(owner, QMainWindow):
+        return children
+    layouts = [owner.layout()] + owner.layout().findChildren(QLayout)
+    return [w for w in children if any(layout.indexOf(w) >= 0 for layout in layouts)]
 
 
 def _scroll_ancestor(widget, top):
@@ -68,7 +66,7 @@ def clipping_problems(top, folder_fields=()) -> list[str]:
     groups = []                      # the widgets of one layout (siblings)
     for owner in owners:
         if owner.layout() is not None and (owner is top or owner.isVisibleTo(top)):
-            groups.append([w for w in _layout_widgets(owner.layout())
+            groups.append([w for w in _managed_widgets(owner)
                            if w.isVisibleTo(top) and not w.isWindow()])
     managed = {id(w): w for group in groups for w in group}
 
