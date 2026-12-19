@@ -33,3 +33,23 @@ jobs:
         run: ./install.sh --real --no-pip --no-desktop
       - name: run verify.sh
         run: xvfb-run -a ./verify.sh --quiet
+      # verify.sh shows only the last lines of a failed step; this prints why
+      # the first test files of each group did not load (plain, then sandboxed)
+      - name: show load errors (only when verify.sh failed)
+        if: failure()
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -m site
+          ls "$(python -m site --user-site)" 2>/dev/null | head -40 || true
+          for m in test_dialog_filename test_connection_ui test_ui_smoke; do
+            echo "=== $m (plain)"
+            python -c "import sys; sys.path[:0] = ['tests', '.']; import $m; print('loads')" 2>&1 | tail -30
+            echo "=== $m (sandboxed HOME and XDG folders)"
+            s=$(mktemp -d); mkdir -m 700 "$s/run"
+            env -u DBUS_SESSION_BUS_ADDRESS HOME="$s" XDG_CONFIG_HOME="$s/c" XDG_STATE_HOME="$s/s" \
+              XDG_CACHE_HOME="$s/k" XDG_DATA_HOME="$s/d" XDG_RUNTIME_DIR="$s/run" \
+              PYTHONUSERBASE="$(python -m site --user-base)" \
+              python -c "import sys; sys.path[:0] = ['tests', '.']; import $m; print('loads')" 2>&1 | tail -30
+          done
+          tail -60 /tmp/haulbay-verify-crash-*.log 2>/dev/null || echo "no crash log"
