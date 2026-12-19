@@ -1,0 +1,9 @@
+# what the frozen build installs. Compile the hashed
+# packaging/requirements-build.txt from it with Python 3.12 (see the header
+# of that file); keep it in step with the runtime part of requirements.txt.
+pyinstaller
+PySide6-Essentials>=6.8,<6.13
+requests>=2.31
+cryptography>=42
+imageio-ffmpeg>=0.5
+yt-dlp>=2026.11.23

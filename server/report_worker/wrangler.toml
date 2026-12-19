@@ -1,0 +1,26 @@
+# Haulbay's report receiver.
+# No account id or key here: wrangler asks you to sign in when you deploy.
+# Deploy from a copy, wrangler.local.toml (never committed), that holds
+# your real KV namespace id in place of the placeholder below.
+
+name = "report"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Cloudflare turns Workers Logs on for a new Worker; reports must not leave
+# request records (with the sender's address) in a log.
+[observability]
+enabled = false
+
+[[kv_namespaces]]
+binding = "REPORTS"
+id = "PUT-THE-KV-NAMESPACE-ID-HERE"
+
+[[durable_objects.bindings]]
+name = "LIMITS"
+class_name = "Limits"
+
+# the free plan allows only SQLite-backed Durable Objects
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limits"]

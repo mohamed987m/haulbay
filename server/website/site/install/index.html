@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Haulbay on Linux or Windows</title>
+<meta name="description" content="How to install Haulbay: packages for Ubuntu, Debian, Fedora, openSUSE and Arch, a Windows installer, and the browser add-on.">
+<link rel="canonical" href="https://haulbay.pages.dev/install/">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Haulbay">
+<meta property="og:url" content="https://haulbay.pages.dev/install/">
+<meta property="og:title" content="Install Haulbay on Linux or Windows">
+<meta property="og:description" content="How to install Haulbay: packages for Ubuntu, Debian, Fedora, openSUSE and Arch, a Windows installer, and the browser add-on.">
+<meta property="og:image" content="https://haulbay.pages.dev/img/dialog.png">
+<meta property="og:image:width" content="520">
+<meta property="og:image:height" content="507">
+<meta property="og:image:alt" content="Haulbay asks: the full video or a part of it">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<a class="home" href="/"><img src="/mark.svg" alt="" width="32" height="32">Haulbay</a>
+<nav aria-label="Main"><a class="button" href="/#how">How it works</a><a class="button" href="/#privacy">Privacy</a><a class="button" href="/install/">Install guide</a></nav>
+</header>
+<main id="main">
+<h1>Install Haulbay</h1>
+<p>Haulbay has two parts: the app, and an add-on for your browser.
+The files are on the <a href="https://github.com/mohamed987m/haulbay/releases">download page</a>.</p>
+<h2>Linux</h2>
+<p>Packages for Ubuntu, Debian, Linux Mint, Fedora, openSUSE and Arch, and an archive for
+any other Linux: <a href="/linux/">install on Linux</a>.</p>
+<h2>Windows</h2>
+<p>Run <code>Haulbay-&lt;version&gt;-setup.exe</code> from the release, then install the Haulbay add-on in Firefox, or load it in Chrome (below).
+Made for Windows 10 and 11; tested on Windows 11.</p>
+<p class="note">Windows may warn that the installer comes from an unknown publisher; if you trust the download, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+<p>Uninstall Haulbay from Windows' list of installed apps.</p>
+<h2>The browser add-on</h2>
+<div class="browsers">
+<div class="browser"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5a2 2 0 1 1 4 0V5h3a1 1 0 0 1 1 1v3h1.5a2 2 0 1 1 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 1 0-4 0V18H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 1 0 0-4H4V6a1 1 0 0 1 1-1h5z"/></svg><div>
+<h3>Firefox <span class="tag">Official add-on store</span></h3>
+<p><strong>Firefox 140+:</strong> the Haulbay add-on on addons.mozilla.org.</p>
+<a class="button main" href="https://addons.mozilla.org/firefox/addon/haulbay/">Add to Firefox</a></div></div>
+<div class="browser"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5a2 2 0 1 1 4 0V5h3a1 1 0 0 1 1 1v3h1.5a2 2 0 1 1 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 1 0-4 0V18H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 1 0 0-4H4V6a1 1 0 0 1 1-1h5z"/></svg><div>
+<h3>Chrome <span class="tag hand">By hand for now</span></h3>
+<p><strong>Chrome 148+, by hand for now</strong> (until the add-on is in the Chrome Web Store).</p>
+<a class="button" href="/chrome/">Add to Chrome by hand</a></div></div>
+</div>
+<p>The snap Firefox works (verified with Firefox 155). Flatpak Firefox is <strong>UNVERIFIED and not supported</strong>.</p>
+<h2>If something does not work</h2>
+<p><strong>First, run <code>haulbay --doctor</code>.</strong> It checks Qt, ffmpeg, the browser, the connection file and the channel, says what is wrong in plain words, and shows the last log lines.</p>
+</main>
+<footer>
+<div class="foot"><p>Haulbay is free and open source, under the MIT licence.</p>
+<p><a href="https://github.com/mohamed987m/haulbay">GitHub</a></p></div>
+</footer>
+</body>
+</html>

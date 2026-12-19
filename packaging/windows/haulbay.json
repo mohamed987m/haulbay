@@ -1,0 +1,9 @@
+{
+  "name": "haulbay",
+  "description": "Haulbay native messaging host",
+  "path": "haulbay-host.exe",
+  "type": "stdio",
+  "allowed_extensions": [
+    "{97935a21-4dc9-4e83-9e7f-26c071b52467}"
+  ]
+}

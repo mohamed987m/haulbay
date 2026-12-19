@@ -1,0 +1,56 @@
+Haulbay: third-party software in this program folder
+=====================================================
+
+Haulbay bundles the components below. The full licence text of each one is
+in the "licenses" folder next to this file (one folder per component, plus
+GPL-3.0.txt and LGPL-3.0.txt). Nothing here limits your rights under those
+licences.
+
+Python (CPython 3.12)
+  Licence: Python Software Foundation License Version 2.
+  Source: https://www.python.org/downloads/source/
+
+Qt 6 (QtCore, QtGui, QtWidgets) and PySide6 / Shiboken6 (PySide6-Essentials)
+  Licence: GNU Lesser General Public License version 3 (LGPL-3.0).
+  Source: https://download.qt.io/official_releases/QtForPython/ and
+  https://code.qt.io/cgit/pyside/pyside-setup.git/
+  The Qt and PySide6 libraries are separate shared library files in the
+  "_internal" folder; you may replace them with your own builds of the same
+  versions (LGPL-3.0 section 4).
+
+FFmpeg (the fallback "ffmpeg" program, from imageio-ffmpeg)
+  Used only when your system has no ffmpeg of its own.
+  Licence: GNU General Public License version 3 (GPL-3.0); this build is
+  configured with --enable-gpl --enable-version3 (no non-free parts).
+  Linux build: FFmpeg n9.0.2-17-g2a571b6068, built 2026-09-30 by the
+  FFmpeg-Builds project (linux64-gpl-9.0); it includes libx264, libx265 and
+  other libraries under GPL-compatible licences.
+  Corresponding source: the FFmpeg source of that commit,
+  https://git.ffmpeg.org/ffmpeg.git (commit 2a571b6068); the exact build,
+  its recipe and the libraries it includes are listed in imageio-ffmpeg's
+  tools/ffmpeg-sources.json, https://github.com/imageio/imageio-ffmpeg
+
+imageio-ffmpeg (finds the ffmpeg program)
+  Licence: BSD 2-Clause.
+
+yt-dlp (reads video pages whose player names no playlist)
+  Licence: The Unlicense (public domain).
+
+requests, urllib3, idna, charset-normalizer, certifi
+  Licences: Apache-2.0 (requests), MIT (urllib3, charset-normalizer),
+  BSD-3-Clause (idna), MPL-2.0 (certifi).
+
+cryptography (and cffi, pycparser)
+  Licences: Apache-2.0 or BSD-3-Clause (cryptography, your choice); MIT
+  (cffi); BSD-3-Clause (pycparser). cryptography includes OpenSSL (Apache-2.0).
+
+PyInstaller bootloader (starts both programs)
+  Licence: GNU General Public License version 2 with the PyInstaller
+  bootloader exception (the programs it starts may use any licence).
+
+C libraries copied from the build system (OpenSSL, libffi, zlib, expat and
+others): each one's package and licence is listed in
+licenses/system-libraries/README.txt, with the package's licence texts.
+
+The exact version of each component is in the name of its folder under
+"licenses".

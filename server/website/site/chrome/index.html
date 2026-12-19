@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Haulbay to Chrome by hand</title>
+<meta name="description" content="How to load the Haulbay add-on into Chrome by hand until it is in the Chrome Web Store: build it, switch on Developer mode, Load unpacked.">
+<link rel="canonical" href="https://haulbay.pages.dev/chrome/">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Haulbay">
+<meta property="og:url" content="https://haulbay.pages.dev/chrome/">
+<meta property="og:title" content="Add Haulbay to Chrome by hand">
+<meta property="og:description" content="How to load the Haulbay add-on into Chrome by hand until it is in the Chrome Web Store: build it, switch on Developer mode, Load unpacked.">
+<meta property="og:image" content="https://haulbay.pages.dev/img/dialog.png">
+<meta property="og:image:width" content="520">
+<meta property="og:image:height" content="507">
+<meta property="og:image:alt" content="Haulbay asks: the full video or a part of it">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<a class="home" href="/"><img src="/mark.svg" alt="" width="32" height="32">Haulbay</a>
+<nav aria-label="Main"><a class="button" href="/#how">How it works</a><a class="button" href="/#privacy">Privacy</a><a class="button" href="/install/">Install guide</a></nav>
+</header>
+<main id="main">
+<h1>Add Haulbay to Chrome by hand</h1>
+<p class="note"><strong>Chrome 148+, by hand for now</strong> (until the add-on is in the Chrome Web Store).
+Chrome shows a warning for add-ons loaded this way.
+Only Chrome is tested; other Chrome-family browsers may work but are not checked.</p>
+<ol>
+<li>Install the Haulbay app first (<a href="/install/">Install</a>) and start it once.</li>
+<li>Get the code from <a href="https://github.com/mohamed987m/haulbay">GitHub</a> and
+build it from this source with <code>./tools/build_extension.sh</code>.</li>
+<li>Open <code>chrome://extensions</code>, switch on <strong>Developer mode</strong>.</li>
+<li>Choose <strong>Load unpacked</strong> and pick the folder <code>dist/haulbay-chromium-&lt;version&gt;/</code>.
+Only that folder carries the test key the app accepts; the zip is for the store.</li>
+<li><strong>The Chrome family</strong> shows a one-time notice after install. Until you choose Allow, the add-on does not connect to the app and catches nothing.</li>
+</ol>
+
+<h2>Good to know</h2>
+<p>The Chrome build loaded by hand uses a public test key, so any add-on built with that key can reach the app, until the store's id replaces it.</p>
+</main>
+<footer>
+<div class="foot"><p>Haulbay is free and open source, under the MIT licence.</p>
+<p><a href="https://github.com/mohamed987m/haulbay">GitHub</a></p></div>
+</footer>
+</body>
+</html>

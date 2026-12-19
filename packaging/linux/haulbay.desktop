@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Haulbay
+GenericName=Download Manager
+Comment=Download videos and files from Firefox, a whole video or a part of it
+Exec=haulbay
+Icon=haulbay
+Terminal=false
+Categories=Network;FileTransfer;
+StartupNotify=false
+StartupWMClass=haulbay

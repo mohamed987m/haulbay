@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Haulbay on Linux</title>
+<meta name="description" content="Install Haulbay on Ubuntu, Debian, Linux Mint, Fedora, openSUSE or Arch with a package, or on any other Linux from the archive.">
+<link rel="canonical" href="https://haulbay.pages.dev/linux/">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Haulbay">
+<meta property="og:url" content="https://haulbay.pages.dev/linux/">
+<meta property="og:title" content="Install Haulbay on Linux">
+<meta property="og:description" content="Install Haulbay on Ubuntu, Debian, Linux Mint, Fedora, openSUSE or Arch with a package, or on any other Linux from the archive.">
+<meta property="og:image" content="https://haulbay.pages.dev/img/dialog.png">
+<meta property="og:image:width" content="520">
+<meta property="og:image:height" content="507">
+<meta property="og:image:alt" content="Haulbay asks: the full video or a part of it">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<a class="home" href="/"><img src="/mark.svg" alt="" width="32" height="32">Haulbay</a>
+<nav aria-label="Main"><a class="button" href="/#how">How it works</a><a class="button" href="/#privacy">Privacy</a><a class="button" href="/install/">Install guide</a></nav>
+</header>
+<main id="main">
+<h1>Install Haulbay on Linux</h1>
+<p>Download the file for your system from the release and install it with your package manager. It brings everything Haulbay needs and adds a menu entry; the first start connects Firefox.</p>
+<div class="table"><table>
+<thead><tr><th>System</th><th>Package</th></tr></thead>
+<tbody>
+<tr><td><a href="#deb">Ubuntu 22.04+, Debian 12+, Linux Mint 22</a></td><td><code>.deb</code></td></tr>
+<tr><td><a href="#fedora">Fedora 42+</a></td><td><code>.rpm</code></td></tr>
+<tr><td><a href="#opensuse">openSUSE Leap 15.6, Tumbleweed</a></td><td><code>.rpm</code></td></tr>
+<tr><td><a href="#arch">Arch</a></td><td><code>.pkg.tar.zst</code></td></tr>
+<tr><td><a href="#other">Any other x86_64 Linux (glibc 2.34+)</a></td><td><code>.tar.gz</code></td></tr>
+</tbody>
+</table></div>
+<p class="fine">The packages are checked on clean Ubuntu 22.04, 24.04 and 26.04, Debian 12 and 13, Linux Mint 22, Fedora, openSUSE Leap 15.6 and Tumbleweed, and Arch (install, start, remove); a real Firefox on each of them is not.</p>
+<h2 id="deb">Ubuntu 22.04+, Debian 12+, Linux Mint 22</h2>
+<ol>
+<li>Download <code>haulbay_&lt;version&gt;-1_amd64.deb</code> from the <a href="https://github.com/mohamed987m/haulbay/releases">download page</a>.</li>
+<li>Install it:<pre><code>sudo apt install ./haulbay_&lt;version&gt;-1_amd64.deb</code></pre></li>
+</ol>
+<h2 id="fedora">Fedora 42+</h2>
+<ol>
+<li>Download <code>haulbay-&lt;version&gt;-1.x86_64.rpm</code> from the <a href="https://github.com/mohamed987m/haulbay/releases">download page</a>.</li>
+<li>Install it:<pre><code>sudo dnf install ./haulbay-&lt;version&gt;-1.x86_64.rpm</code></pre></li>
+</ol>
+<h2 id="opensuse">openSUSE Leap 15.6, Tumbleweed</h2>
+<ol>
+<li>Download <code>haulbay-&lt;version&gt;-1.x86_64.rpm</code> from the <a href="https://github.com/mohamed987m/haulbay/releases">download page</a>.</li>
+<li>Install it:<pre><code>sudo zypper install --allow-unsigned-rpm ./haulbay-&lt;version&gt;-1.x86_64.rpm</code></pre></li>
+</ol>
+<h2 id="arch">Arch</h2>
+<ol>
+<li>Download <code>haulbay-&lt;version&gt;-1-x86_64.pkg.tar.zst</code> from the <a href="https://github.com/mohamed987m/haulbay/releases">download page</a>.</li>
+<li>Install it:<pre><code>sudo pacman -U ./haulbay-&lt;version&gt;-1-x86_64.pkg.tar.zst</code></pre></li>
+</ol>
+<h2 id="other">Any other x86_64 Linux (glibc 2.34+)</h2>
+<ol>
+<li>Download <code>haulbay-&lt;version&gt;-linux-x86_64.tar.gz</code> from the <a href="https://github.com/mohamed987m/haulbay/releases">download page</a>.</li>
+<li>Unpack it, then <code>./install-user.sh</code> (no root; only for you).</li>
+</ol>
+<h2>Next: start it and add the browser add-on</h2>
+<p>Then start Haulbay from the menu (or <code>haulbay</code>) once, and install the Haulbay add-on in Firefox.</p>
+<div class="browsers">
+<div class="browser"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5a2 2 0 1 1 4 0V5h3a1 1 0 0 1 1 1v3h1.5a2 2 0 1 1 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 1 0-4 0V18H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 1 0 0-4H4V6a1 1 0 0 1 1-1h5z"/></svg><div>
+<h3>Firefox <span class="tag">Official add-on store</span></h3>
+<p><strong>Firefox 140+:</strong> the Haulbay add-on on addons.mozilla.org.</p>
+<a class="button main" href="https://addons.mozilla.org/firefox/addon/haulbay/">Add to Firefox</a></div></div>
+<div class="browser"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5a2 2 0 1 1 4 0V5h3a1 1 0 0 1 1 1v3h1.5a2 2 0 1 1 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 1 0-4 0V18H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 1 0 0-4H4V6a1 1 0 0 1 1-1h5z"/></svg><div>
+<h3>Chrome <span class="tag hand">By hand for now</span></h3>
+<p><strong>Chrome 148+, by hand for now</strong> (until the add-on is in the Chrome Web Store).</p>
+<a class="button" href="/chrome/">Add to Chrome by hand</a></div></div>
+</div>
+<h2>Uninstall</h2>
+<p><strong>Uninstall.</strong> First, as each user who used Haulbay, run <code>haulbay --unregister</code> (add <code>--purge</code> to also remove settings and history; downloads are never removed).
+Then remove the package (<code>sudo apt remove haulbay</code>, <code>sudo dnf remove haulbay</code>, <code>sudo zypper remove haulbay</code>, <code>sudo pacman -R haulbay</code>) or run <code>./install-user.sh --uninstall [--purge]</code> from the unpacked archive.</p>
+</main>
+<footer>
+<div class="foot"><p>Haulbay is free and open source, under the MIT licence.</p>
+<p><a href="https://github.com/mohamed987m/haulbay">GitHub</a></p></div>
+</footer>
+</body>
+</html>

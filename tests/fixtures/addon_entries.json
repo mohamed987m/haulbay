@@ -1,0 +1,21 @@
+{
+  "_comment": "Shape of the Haulbay entry in a Firefox profile's extensions.json, taken from a signed 0.3.0 install in a snap Firefox 155 profile. Every value is neutral: made-up GUID and dates, a placeholder store host, {PROFILE} stands for the profile folder (abcd1234.default in the sample). A TEMPORARY add-on loaded from about:debugging writes NO entry at all.",
+  "signed_installed": {
+    "id": "{97935a21-4dc9-4e83-9e7f-26c071b52467}",
+    "syncGUID": "{00000000-1111-2222-3333-444444444444}",
+    "version": "0.3.0",
+    "type": "extension",
+    "location": "app-profile",
+    "active": false,
+    "visible": true,
+    "userDisabled": false,
+    "appDisabled": false,
+    "embedderDisabled": false,
+    "softDisabled": false,
+    "signedState": 2,
+    "installDate": 1800000000000,
+    "updateDate": 1800000000000,
+    "sourceURI": "https://addons.example.invalid/firefox/downloads/file/0000000/haulbay-0.3.0.xpi",
+    "path": "{PROFILE}/extensions/{97935a21-4dc9-4e83-9e7f-26c071b52467}.xpi"
+  }
+}

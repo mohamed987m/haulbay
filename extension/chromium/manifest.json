@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Haulbay",
+  "version": "0.8.1",
+  "description": "Detects HLS video streams in the page and hands them, and the files you download, to the Haulbay desktop app, using your browser's own session headers.",
+  "minimum_chrome_version": "148",
+  "permissions": [
+    "webRequest",
+    "nativeMessaging",
+    "tabs",
+    "contextMenus",
+    "downloads",
+    "cookies",
+    "webNavigation",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Haulbay",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "96": "icons/icon96.png"
+  }
+}

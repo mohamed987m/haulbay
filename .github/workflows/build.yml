@@ -1,0 +1,122 @@
+# the installable builds. Started by hand (Actions tab,
+# "Run workflow") or by a version tag; the tests
+# run on every push in ci.yml. No secrets: an unsigned build needs none.
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    # a version tag must be "v" + the app version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the tag is v + app/__init__.py's version
+        if: github.ref_type == 'tag'
+        run: bash tools/check_tag.sh
+
+  linux:
+    needs: tag
+    # the oldest glibc of the targets (2.34) with a shared libpython 3.12
+    runs-on: ubuntu-24.04
+    container: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+    timeout-minutes: 60
+    steps:
+      - name: build tools and the libraries the smoke test needs
+        run: |
+          dnf -y install git tar gzip curl-minimal python3.12 python3.12-devel python3.12-pip binutils \
+            fontconfig freetype glib2 libxkbcommon dbus-libs mesa-libEGL mesa-libGL
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: freeze and check (tools/freeze_linux.sh)
+        run: tools/freeze_linux.sh dist
+      - name: the .deb, .rpm and Arch packages and the user archive (nfpm, pinned)
+        run: tools/build_linux.sh packages --frozen dist/haulbay
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: haulbay-linux-x86_64
+          path: packages/*
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: haulbay-linux-checks
+          path: |
+            tools/distro_smoke.sh
+            tools/frozen_smoke.sh
+          retention-days: 14
+
+  distros:
+    # each package installed, started and removed on a clean distribution
+    needs: linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ubuntu:22.04, ubuntu:24.04, ubuntu:26.04, debian:12, debian:13,
+                linuxmintd/mint22-amd64, fedora:42, fedora:latest,
+                opensuse/leap:15.6, opensuse/tumbleweed, archlinux:latest]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: haulbay-linux-x86_64
+          path: pkgs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: haulbay-linux-checks
+          path: checks
+      - name: install, check, remove (tools/distro_smoke.sh)
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          case "$IMAGE" in
+            ubuntu:*|debian:*|linuxmintd/*) pkg=$(ls pkgs/haulbay_*_amd64.deb) ;;
+            fedora:*|opensuse/*) pkg=$(ls pkgs/haulbay-*.x86_64.rpm) ;;
+            archlinux:*) pkg=$(ls pkgs/haulbay-*-x86_64.pkg.tar.zst) ;;
+          esac
+          bash checks/distro_smoke.sh "$pkg"
+
+  windows:
+    needs: tag
+    # the tests on Windows, the installer build and a silent install check
+    # (the runner image brings Inno Setup 6)
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: the tests on Windows (tools/verify_windows.py)
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python tools/verify_windows.py
+      - name: freeze and build the installer (tools/build_windows.ps1)
+        shell: pwsh
+        run: |
+          # until packaging/requirements-build-windows.txt is committed, the job writes it (-Compile) and keeps it below
+          if (Test-Path packaging/requirements-build-windows.txt) { ./tools/build_windows.ps1 } else { ./tools/build_windows.ps1 -Compile }
+      - name: silent install, check, uninstall (tools/check_windows_install.ps1)
+        shell: pwsh
+        run: ./tools/check_windows_install.ps1 (Get-Item dist/Haulbay-*-setup.exe).FullName
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: haulbay-windows
+          path: |
+            dist/Haulbay-*-setup.exe
+            dist/Haulbay-*-setup.exe.sha256
+            packaging/requirements-build-windows.txt
+          retention-days: 14

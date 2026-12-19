@@ -1,0 +1,61 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    # a version tag must be "v" + the app version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the tag is v + app/__init__.py's version
+        if: github.ref_type == 'tag'
+        run: bash tools/check_tag.sh
+
+  extension:
+    needs: tag
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: install web-ext (for the lint step of the build script)
+        run: npm install -g web-ext
+      - name: build extension
+        # the same script as a local build: RELEASES.md ledger, the add-on's
+        # own version (both manifests agree), web-ext lint, unsigned zip +
+        # sha256. The add-on keeps its own version: an
+        # app release whose add-on version is already published skips it
+        # here (the published add-on is attached by hand); any other
+        # failure fails the release.
+        id: addon
+        run: |
+          if bash tools/build_extension.sh 2> build.err; then
+            cat build.err >&2
+            echo "built=yes" >> "$GITHUB_OUTPUT"
+          elif grep -q "is already published; bump the version first" build.err; then
+            cat build.err >&2
+            echo "::notice::this add-on version is already published: no add-on is built for this release"
+            echo "built=no" >> "$GITHUB_OUTPUT"
+          else
+            cat build.err >&2
+            exit 1
+          fi
+      - name: checksums
+        if: steps.addon.outputs.built == 'yes'
+        run: sha256sum dist/*.zip > dist/SHA256SUMS
+      - if: steps.addon.outputs.built == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension
+          # files only: dist/ also holds the unpacked Chromium folder
+          path: |
+            dist/*.zip
+            dist/*.sha256
+            dist/SHA256SUMS

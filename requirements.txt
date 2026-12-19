@@ -1,0 +1,10 @@
+# Desktop app
+PySide6-Essentials>=6.8,<6.13   # QtCore, QtGui, QtWidgets only; 6.13 drops Windows 10
+requests>=2.31
+cryptography>=42
+imageio-ffmpeg>=0.5
+yt-dlp>=2026.11.23    # reads pages whose player names no playlist
+
+# Tests only
+quickjs>=1.19          # extension JS assertions (tests_js/background.test.js)
+pyflakes>=3.0          # static check step in verify.sh

@@ -1,0 +1,5 @@
+PLACEHOLDER for the Search Console verification file.
+
+Google gives a file named like google<letters and digits>.html. Put it into
+site/ unchanged, then delete this placeholder. This file
+is outside site/ on purpose, so it is never put online.

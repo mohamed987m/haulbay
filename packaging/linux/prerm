@@ -1,0 +1,17 @@
+#!/bin/sh
+# a package never touches home folders. On removal (not an
+# upgrade) it only tells each user what Haulbay may have left in their home.
+case "${1:-remove}" in
+  upgrade|1) exit 0 ;;
+esac
+cat <<'MSG'
+Haulbay is being removed. Your downloads are kept.
+If a user did not run "haulbay --unregister" before this, their own setup
+stays in their home folder and can be removed by hand:
+  ~/.mozilla/native-messaging-hosts/haulbay.json   (the Firefox connection)
+  ~/.config/autostart/haulbay.desktop              (start at login)
+  systemctl --user disable --now haulbay-schedule.timer, then delete
+  ~/.config/systemd/user/haulbay-schedule.timer and .service (scheduled start)
+Settings and history: ~/.config/haulbay, ~/.local/state/haulbay, ~/.cache/haulbay
+MSG
+exit 0

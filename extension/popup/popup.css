@@ -1,0 +1,46 @@
+* { box-sizing: border-box; }
+body {
+  width: 340px;
+  margin: 0;
+  padding: 12px;
+  font: 13px system-ui, sans-serif;
+  color: #202124;
+}
+h1 { font-size: 14px; margin: 0 0 8px; }
+.muted { color: #5f6368; font-size: 12px; }
+.ok { color: #137333; font-weight: 600; font-size: 12px; }
+.bad { color: #a50e0e; font-weight: 600; font-size: 12px; }
+.empty { padding: 12px 4px; }
+#streams { margin: 10px 0; max-height: 320px; overflow: auto; }
+.row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; border: 1px solid #dadce0; border-radius: 8px; margin-bottom: 6px;
+}
+.info { flex: 1; min-width: 0; }
+.title {
+  font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sub { color: #5f6368; font-size: 11px; white-space: nowrap;
+       overflow: hidden; text-overflow: ellipsis; }
+.row button {
+  border: none; border-radius: 6px; padding: 6px 12px;
+  background: #c2410c; color: #fff; font-weight: 600; cursor: pointer;
+}
+/* amber ring inside the orange button (3.59:1 against it) */
+.row button:focus-visible {
+  outline: 2px solid #ffd166; outline-offset: -3px;
+}
+.row button:disabled { background: #9aa0a6; cursor: default; }
+details { margin: 8px 0 10px; }
+summary { color: #5f6368; font-size: 11px; cursor: pointer; }
+#diagnostics-text { padding: 4px 0 0 10px; font-family: monospace; line-height: 1.45; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+button.link {
+  border: none; background: none; color: #c2410c; cursor: pointer;
+  font-size: 12px; padding: 0;
+}
+.howto {
+  background: #f1f3f4; border-radius: 6px; padding: 6px;
+  font-size: 11px; line-height: 1.45;
+}
+code { font-size: 11px; background: #e8eaed; padding: 1px 3px; border-radius: 3px; }
