@@ -53,6 +53,21 @@ class SummaryTest(unittest.TestCase):
             (0, "Ran 1 test in 1.0s\n\nOK\n")], 1.0)
         self.assertIn("=== failed tests ===\nFAIL: test_x (test_a.T.test_x)", text)
 
+    def test_each_failed_name_carries_its_error_line(self):
+        # the gate shows only the tail: without the reason a CI log is a guess
+        bar, line = "=" * 70, "-" * 70
+        log = (f"{bar}\nFAIL: test_x (test_a.T.test_x)\n{line}\n"
+               "Traceback (most recent call last):\n  File \"t.py\", line 3, in test_x\n"
+               "    self.assertEqual(job.state, \"paused\")\n"
+               "AssertionError: 'failed' != 'paused'\n- failed\n+ paused\n\n"
+               f"{bar}\nERROR: test_y (test_a.T.test_y)\n{line}\n"
+               "Traceback (most recent call last):\n  File \"t.py\", line 9, in test_y\n"
+               "    open(p)\n    ^^^^^^^\nOSError: no such file\n\n"
+               f"{line}\nRan 2 tests in 1.0s\n\nFAILED (failures=1, errors=1)\n")
+        ok, text = run_suite.summary([(1, log)], 1.0)
+        self.assertIn("FAIL: test_x (test_a.T.test_x)\n    AssertionError: 'failed' != 'paused'\n"
+                      "ERROR: test_y (test_a.T.test_y)\n    OSError: no such file\n", text)
+
     def test_a_group_that_crashed_leaves_no_ran_line(self):
         # as one crashed discover run: no "Ran", so the gate's count floor fails
         ok, text = run_suite.summary([

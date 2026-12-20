@@ -32,7 +32,10 @@ DEFAULT_SECONDS = 4.0
 _RAN = re.compile(r"^Ran (\d+) tests? in ", re.M)
 _STATUS = re.compile(r"^(OK|FAILED)(?: \((.*)\))?\s*$", re.M)
 _COUNT = re.compile(r"(failures|errors|skipped)=(\d+)")
-_FAILED_TEST = re.compile(r"^(?:FAIL|ERROR): .*$", re.M)
+# a failure's name and, when its traceback follows, the first line after the
+# traceback's indented frames: the error itself
+_FAILED_TEST = re.compile(r"^((?:FAIL|ERROR): .*)$(?:\n-{70}\nTraceback \(most recent call "
+                          r"last\):\n(?:(?:[ \t].*)?\n)*?(\S.*))?", re.M)
 
 
 def read_times(path: Path) -> dict[str, float]:
@@ -81,7 +84,8 @@ def summary(outputs: list[tuple[int, str]], wall: float) -> tuple[bool, str]:
             for key, n in _COUNT.findall(statuses[-1][1]):
                 counts[key] += int(n)
     ok = ok and complete
-    failed = [m for _rc, text in outputs for m in _FAILED_TEST.findall(text)]
+    failed = [line for _rc, text in outputs for name, why in _FAILED_TEST.findall(text)
+              for line in ([name, "    " + why[:300]] if why else [name])]
     # the gate shows only the log's tail: the names of what failed go there
     lines = (["=== failed tests ===", *failed, ""] if failed else [])
     lines += [f"Ran {ran} tests in {wall:.3f}s", ""] if complete else [""]
