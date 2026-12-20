@@ -6,7 +6,9 @@ privacy page, and lists every placeholder still to fill."""
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
+import struct
 import unittest
 from pathlib import Path
 
@@ -196,6 +198,30 @@ class WebsiteSearchTest(unittest.TestCase):
         data = re.search(r'<script type="application/ld\+json">(.*?)</script>', home).group(1)
         for word in ("aggregateRating", "review", "ratingValue"):
             self.assertNotIn(word, data)
+
+    def test_structured_data_names_the_site_and_follows_the_build(self):
+        pages = html_pages()
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', pages["index.html"])
+        self.assertEqual(len(blocks), 1)
+        nodes = {n["@type"]: n for n in json.loads(blocks[0])["@graph"]}
+        self.assertEqual(set(nodes), {"WebSite", "SoftwareApplication"})
+        self.assertEqual(nodes["WebSite"]["name"], "Haulbay")
+        # the spaced spelling only: a list of typos would be keyword stuffing
+        self.assertEqual(nodes["WebSite"]["alternateName"], "Haul Bay")
+        app = nodes["SoftwareApplication"]
+        self.assertEqual(app["softwareVersion"], build.VERSION)
+        self.assertTrue(set(app["sameAs"]) <= set(build.LINKS.values()), app["sameAs"])
+        for rel, text in pages.items():
+            if rel != "index.html":
+                self.assertNotIn("ld+json", text, rel)
+
+    def test_the_sharing_picture_is_a_wide_card_of_the_stated_size(self):
+        home = html_pages()["index.html"]
+        meta = dict(re.findall(r'<meta property="(og:image[^"]*)" content="([^"]*)">', home))
+        png = (SITE / meta["og:image"].removeprefix(build.SITE_URL + "/")).read_bytes()
+        width, height = struct.unpack(">II", png[16:24])
+        self.assertEqual((meta["og:image:width"], meta["og:image:height"]), (str(width), str(height)))
+        self.assertEqual((width, height), (1200, 630))   # the size link previews expect
 
     def test_verification_files_keep_the_given_form(self):
         for p in SITE.iterdir():

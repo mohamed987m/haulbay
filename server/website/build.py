@@ -449,7 +449,7 @@ This website {claim("will count visits with Cloudflare Web Analytics, which sets
 <p>The full notice is {link("privacy_md", "PRIVACY.md on GitHub")}.</p>
 {figure("settings.png", shots["settings.png"], missing)}
 """
-    return page("/", "Haulbay: free download manager for Linux and Windows",
+    return page("/", "Haulbay: free, open-source download manager for Linux and Windows",
                 "Haulbay is a free, open-source download manager for Linux and Windows "
                 "with a browser add-on. Save a whole video stream or just a time range, "
                 "plus ordinary files.",
