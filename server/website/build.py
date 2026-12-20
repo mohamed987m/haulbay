@@ -280,18 +280,28 @@ def page(path: str | None, title: str, description: str, body: str, extra: str =
 
 
 def structured_data() -> str:
-    # no ratings or reviews: there are none to show honestly
-    data = {
-        "@context": "https://schema.org",
+    # no ratings or reviews: there are none to show honestly. WebSite names the
+    # site for Google's site-name line; alternateName is the spaced spelling only
+    # (typos are left to the search engines' own spelling correction, never listed).
+    data = {"@context": "https://schema.org", "@graph": [{
+        "@type": "WebSite",
+        "name": "Haulbay",
+        "alternateName": "Haul Bay",
+        "url": SITE_URL + "/",
+    }, {
         "@type": "SoftwareApplication",
         "name": "Haulbay",
         "description": "A free, open-source download manager for Linux and Windows.",
         "url": SITE_URL + "/",
         "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "Download manager",
         "operatingSystem": "Linux, Windows",
+        "softwareVersion": VERSION,
+        "downloadUrl": LINKS["releases"],
+        "sameAs": [LINKS["source"], LINKS["firefox"]],
         "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-    }
+    }]}
     return ('<script type="application/ld+json">'
             + json.dumps(data, separators=(",", ":")) + "</script>\n")
 
@@ -350,7 +360,7 @@ def home(missing: list[str]) -> str:
     ))
     body = f"""
 <section class="hero"><div>
-<h1>{claim("A free, open-source download manager for Linux and Windows.")}</h1>
+<h1>{claim("Haulbay is a free, open-source download manager for Linux and Windows.")}</h1>
 <p class="lead">{claim("Download the video you are watching, the whole thing or just a part, plus "
           "ordinary files, with queues, pause and resume. A browser add-on hands "
           "Haulbay the same session your browser already uses, so there is nothing "
@@ -441,8 +451,9 @@ This website {claim("will count visits with Cloudflare Web Analytics, which sets
 {figure("settings.png", shots["settings.png"], missing)}
 """
     return page("/", "Haulbay: free download manager for Linux and Windows",
-                "Haulbay is a free, open-source download manager for Linux and Windows. "
-                "Download the whole video or just a part, with queues, pause and resume.",
+                "Haulbay is a free, open-source download manager for Linux and Windows "
+                "with a browser add-on. Save a whole video stream or just a time range, "
+                "plus ordinary files.",
                 body, structured_data())
 
 

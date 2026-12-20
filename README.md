@@ -1,6 +1,6 @@
 # Haulbay
 
-**A free, open-source download manager for Linux and Windows.**
+**Haulbay is a free, open-source download manager for Linux and Windows.**
 Download the video you are watching, the whole thing or just a part, plus
 ordinary files, with queues, pause and resume. A browser add-on hands
 Haulbay the same session your browser already uses, so there is nothing
