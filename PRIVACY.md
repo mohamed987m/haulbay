@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-16.
+Last updated: 2026-12-20.
 
 Haulbay runs entirely on your own computer. It reads the requests your browser
 makes for a video or a file and replays them locally to download it. It has
@@ -151,6 +151,10 @@ pipe on Windows), only when you send a report, to the report receiver
 on Cloudflare, and, only when you check for updates or download one, to
 GitHub (above). The developers of Haulbay cannot see what you download, unless you
 send a report, and a report leaves out links, site names and file names.
+
+## Contact
+
+Questions about this notice: haulbay@proton.me.
 
 ## Changes to this notice
 

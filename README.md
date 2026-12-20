@@ -182,6 +182,11 @@ Start the app with `.venv/bin/python -m app.main`. `verify.sh` needs
 it. ffmpeg is looked up in `PATH`, then `$HAULBAY_FFMPEG`, then the
 bundled imageio build.
 
+## Contact
+
+Questions, bugs or ideas: open an issue on GitHub, or write to
+haulbay@proton.me.
+
 ## Licence
 
 Haulbay is under the MIT licence ([LICENSE](LICENSE)). The packaged builds

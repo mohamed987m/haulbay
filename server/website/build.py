@@ -249,7 +249,8 @@ PAGE = """<!DOCTYPE html>
 </main>
 <footer>
 <div class="foot"><p>Haulbay is free and open source, under the MIT licence.</p>
-<p>{source}</p></div>
+<p>{source}</p>
+<p>Contact: <a href="mailto:haulbay@proton.me">haulbay@proton.me</a></p></div>
 </footer>
 </body>
 </html>

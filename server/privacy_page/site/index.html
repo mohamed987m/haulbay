@@ -44,7 +44,7 @@ code { font: .9em ui-monospace, monospace; padding: .05em .3em; border-radius: 4
 <header><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#c2410c"/><path d="M20 27L32 39L44 27" fill="none" stroke="#ffd166" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 15V49M44 15V49" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/></svg>Haulbay</header>
 <main>
 <h1>Privacy</h1>
-<p>Last updated: 2026-12-16.</p>
+<p>Last updated: 2026-12-20.</p>
 <p>Haulbay runs entirely on your own computer. It reads the requests your browser makes for a video or a file and replays them locally to download it. It has no account, no telemetry, no analytics and no advertising, and it never sends anything to its developers by itself. The one exception is a report you choose to send (below). Checking for updates asks GitHub, not the developers, and only when you press the button or switch the automatic check on (below).</p>
 <h2>What Haulbay stores</h2>
 <ul>
@@ -78,6 +78,8 @@ code { font: .9em ui-monospace, monospace; padding: .05em .3em; border-radius: 4
 <p>The Haulbay website (planned at haulbay.pages.dev, not online yet) will count visits with Cloudflare Web Analytics, which sets no cookies. Cloudflare, which hosts it, sees visitors' IP addresses, like any website host. The page that shows this notice online is separate: it has no analytics and no scripts; Cloudflare hosts it too and sees its visitors' IP addresses in the same way.</p>
 <h2>Third parties</h2>
 <p>Haulbay talks only to the hosts of what you ask it to download: the video's or file's own hosts (with the servers its player uses for parts, keys and subtitles), and the page itself, with the hosts that page's own player uses, when you ask Haulbay to find the video on a page (from the add-on or with Add link). It reads such a page without your cookies; for some pages it uses the yt-dlp tool for this, also without your cookies. It talks to the add-on over a channel on your computer that only your account can use (a Unix socket on Linux, a named pipe on Windows), only when you send a report, to the report receiver on Cloudflare, and, only when you check for updates or download one, to GitHub (above). The developers of Haulbay cannot see what you download, unless you send a report, and a report leaves out links, site names and file names.</p>
+<h2>Contact</h2>
+<p>Questions about this notice: haulbay@proton.me.</p>
 <h2>Changes to this notice</h2>
 <p>When this notice changes, the date at the top changes and <code>CHANGELOG.md</code> lists the change with the version that brings it.</p>
 </main>

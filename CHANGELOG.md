@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A contact address, haulbay@proton.me, in the README, the privacy notice
+  and on the website.
+
 ## 0.8.2
 
 ### Added
