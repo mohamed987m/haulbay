@@ -261,8 +261,7 @@ def previews(path: str, title: str, description: str) -> str:
     """Open Graph tags: what a shared link shows in chats and on social sites."""
     tags = [("og:type", "website"), ("og:site_name", "Haulbay"), ("og:url", SITE_URL + path),
             ("og:title", title), ("og:description", description)]
-    name = "dialog.png"
-    alt = dict(SHOTS)[name]
+    name, alt = "card.png", "Haulbay, a free, open-source download manager, beside its download dialog"
     if (SITE / "img" / name).exists():
         width, height = struct.unpack(">II", (SITE / "img" / name).read_bytes()[16:24])
         tags += [("og:image", f"{SITE_URL}/img/{name}"), ("og:image:width", str(width)),
