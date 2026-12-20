@@ -43,11 +43,18 @@ class StackDumpTest(unittest.TestCase):
         dump = state / "haulbay-stacks.txt"
         child.send_signal(signal.SIGUSR1)
         end = time.monotonic() + 10
+        resend = time.monotonic() + 1
         text = ""
-        # faulthandler writes one thread after another: wait for the whole dump
+        # faulthandler writes one thread after another: wait for the whole dump.
+        # A signal while the app still starts its threads can stop the dump at
+        # a thread not yet running (CPython cannot lock the thread list inside
+        # a signal handler; seen on busy CI machines): a later one is whole
         while time.monotonic() < end and "Current thread 0x" not in text:
             time.sleep(0.05)
             text = dump.read_text() if dump.exists() else ""
+            if time.monotonic() > resend:
+                child.send_signal(signal.SIGUSR1)
+                resend += 1
         self.assertTrue(dump.exists(), "no stack file")
         self.assertIn("Current thread 0x", text)
         self.assertIn("Thread 0x", text, "every thread, not only the main one")
