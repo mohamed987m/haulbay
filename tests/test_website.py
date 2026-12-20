@@ -166,6 +166,14 @@ class WebsiteSearchTest(unittest.TestCase):
             self.assertRegex(text, r'<meta name="description" content="[^"]{10,170}">', rel)
             self.assertEqual(text.count("<h1>"), 1, rel)
 
+    def test_the_indexnow_key_file_holds_its_own_name(self):
+        # Bing (and other IndexNow engines) accept a notice only for a site
+        # that serves <key>.txt with the key in it; the key is public by design
+        files, _ = build.render()
+        keys = [rel for rel in files if re.fullmatch(r"[a-f0-9]{32}\.txt", rel)]
+        self.assertEqual(len(keys), 1, "one IndexNow key file at the site root")
+        self.assertEqual(files[keys[0]], keys[0][:-4])
+
     def test_sitemap_canonical_and_robots_agree(self):
         sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
         listed = re.findall(r"<loc>([^<]+)</loc>", sitemap)

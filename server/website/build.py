@@ -602,6 +602,11 @@ HEADERS = """\
 """
 
 
+# IndexNow (Bing and others): a notice of new pages is accepted only for a site
+# serving <key>.txt with this key. Public by design, not a secret.
+INDEXNOW_KEY = "cb0f53c21a7ce8599399c0856add598a"
+
+
 def render() -> tuple[dict[str, str], list[str]]:
     """Every generated text file of site/ by its path, and the missing images."""
     CLAIMS.clear()
@@ -616,6 +621,7 @@ def render() -> tuple[dict[str, str], list[str]]:
         "sitemap.xml": sitemap(),
         "robots.txt": ROBOTS,
         "_headers": HEADERS,
+        f"{INDEXNOW_KEY}.txt": INDEXNOW_KEY,
         "mark.svg": (ROOT / "brand" / "mark.svg").read_text(encoding="utf-8"),
     }
     return files, missing
