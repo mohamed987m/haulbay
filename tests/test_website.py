@@ -86,6 +86,19 @@ class WebsiteBuildTest(unittest.TestCase):
             name = file.strip("`").replace("<version>", version)
             self.assertIn(f'href="{base}{name}"', pages["linux/index.html"], name)
 
+    def test_the_chrome_buttons_download_the_ready_zip(self):
+        # 0.8.3: a click downloads the Chrome package; the page says how to load it
+        from app import __version__ as version
+        addon = json.loads((ROOT / "extension" / "manifest.json").read_text())["version"]
+        href = f'href="{build.LINKS["releases"]}/download/v{version}/haulbay-chrome-{addon}.zip"'
+        pages = html_pages()
+        for page in ("install/index.html", "chrome/index.html"):
+            self.assertIn(href, pages[page], page)
+        chrome = flat(pages["chrome/index.html"])
+        for step in ("unzip", "load unpacked", f"haulbay-chrome-{addon}", "how-to-install.txt"):
+            self.assertIn(step, chrome)
+        self.assertNotIn("build_extension.sh", chrome)
+
     def test_the_build_refuses_markdown_it_does_not_know(self):
         for text in ("a *single* star", "an `open code", "a **half"):
             with self.assertRaises(ValueError, msg=text):

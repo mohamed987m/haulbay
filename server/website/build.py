@@ -70,6 +70,9 @@ def claim(text: str, source: str = "README.md") -> str:
 VERSION = re.search(r'__version__ = "([^"]+)"',
                     (ROOT / "app" / "__init__.py").read_text(encoding="utf-8")).group(1)
 SETUP = f"Haulbay-{VERSION}-setup.exe"
+# the add-on keeps its own version; the Chrome zip is named by it, in the app's release
+ADDON_VERSION = json.loads((ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))["version"]
+CHROME_ZIP = f"haulbay-chrome-{ADDON_VERSION}.zip"
 
 
 def download(name: str) -> str:
@@ -337,7 +340,8 @@ def browsers(level: int = 3) -> str:
 <{h}>Chrome <span class="tag hand">By hand for now</span></{h}>
 <p>{claim("**Chrome 148+, by hand for now** (until the add-on is in the Chrome Web "
           "Store)")}.</p>
-<a class="button" href="/chrome/">Add to Chrome by hand</a></div></div>
+<a class="button" href="{html.escape(download(CHROME_ZIP))}">Download for Chrome</a>
+<a href="/chrome/">How to install it</a></div></div>
 </div>"""
 
 
@@ -567,16 +571,18 @@ def chrome(missing: list[str]) -> str:
        "checked.")}</p>
 <ol>
 <li>Install the Haulbay app first (<a href="/install/">Install</a>) and start it once.</li>
-<li>Get the code from {link("source", "GitHub")} and
-{claim("build it from this source with `./tools/build_extension.sh`")}.</li>
+<li><a class="button main" href="{html.escape(download(CHROME_ZIP))}">Download {CHROME_ZIP}</a></li>
+<li>Unzip it. {claim("Keep the folder `haulbay-chrome-<version>` where it can stay: Chrome "
+                     "loads the add-on from it every time.")}</li>
 <li>{claim("Open `chrome://extensions`, switch on **Developer mode**")}.</li>
-<li>{claim("Choose **Load unpacked** and pick the folder `dist/haulbay-chromium-<version>/`.")}
-{claim("Only that folder carries the test key the app accepts; the zip is for the "
-       "store.")}</li>
+<li>Choose <strong>Load unpacked</strong> and pick the folder
+<code>{CHROME_ZIP[:-4]}</code>, the one that holds <code>manifest.json</code>.</li>
 <li>{claim("**The Chrome family** shows a one-time notice after install. Until you "
            "choose Allow, the add-on does not connect to the app and catches nothing",
            "PRIVACY.md")}.</li>
 </ol>
+<p>{claim("The zip's `HOW-TO-INSTALL.txt` has the same steps.")}
+To update, remove Haulbay from <code>chrome://extensions</code> and load the new folder.</p>
 {figure(*CHROME_SHOT, missing)}
 <h2>Good to know</h2>
 <p>{claim("The Chrome build loaded by hand uses a public test key, so any add-on built "
@@ -584,7 +590,8 @@ def chrome(missing: list[str]) -> str:
 """
     return page("/chrome/", "Add Haulbay to Chrome by hand",
                 "How to load the Haulbay add-on into Chrome by hand until it is in the "
-                "Chrome Web Store: build it, switch on Developer mode, Load unpacked.", body)
+                "Chrome Web Store: download the zip, unzip it, switch on Developer mode, "
+                "Load unpacked.", body)
 
 
 NOT_FOUND = """

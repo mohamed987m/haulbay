@@ -16,8 +16,8 @@ to copy or type.
 - **Subtitles inside the video** when the stream has them.
 - **Private by default:** no telemetry, no analytics in the app, no account.
 - **Linux** (.deb, .rpm, Arch, tarball) and **Windows** (installer).
-  **Firefox** add-on on addons.mozilla.org; **Chrome** built and loaded
-  by hand for now (other Chrome-family browsers are untested)
+  **Firefox** add-on on addons.mozilla.org; **Chrome** downloaded and
+  loaded by hand for now (other Chrome-family browsers are untested)
   ([how](https://haulbay.pages.dev/chrome/)).
 
 **[Download](https://github.com/mohamed987m/haulbay/releases)** ·
@@ -72,12 +72,16 @@ Uninstall Haulbay from Windows' list of installed apps.
   Firefox works (verified with Firefox 155). Flatpak Firefox is
   **UNVERIFIED and not supported**.
 - **Chrome 148+, by hand for now** (until the add-on is in the Chrome Web
-  Store): build it from this source with `./tools/build_extension.sh`, open
-  `chrome://extensions`, switch on **Developer mode**, choose **Load
-  unpacked** and pick the folder `dist/haulbay-chromium-<version>/`. Only
-  that folder carries the test key the app accepts; the zip is for the
-  store. Chrome shows a warning for add-ons loaded this way. Only Chrome is
-  tested; other Chrome-family browsers may work but are not checked.
+  Store): download `haulbay-chrome-<version>.zip` from the release and unzip
+  it. Keep the folder `haulbay-chrome-<version>` where it can stay: Chrome
+  loads the add-on from it every time. Open `chrome://extensions`, switch on
+  **Developer mode**, choose **Load unpacked** and pick that folder. The
+  zip's `HOW-TO-INSTALL.txt` has the same steps. Chrome shows a warning for
+  add-ons loaded this way. Only Chrome is tested; other Chrome-family
+  browsers may work but are not checked. Built from this source with
+  `./tools/build_extension.sh`, the same folder is
+  `dist/haulbay-chromium-<version>/`; the `haulbay-chromium-<version>.zip`
+  is for the store and does not connect when loaded by hand.
 
 ## Using it
 

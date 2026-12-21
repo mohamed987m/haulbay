@@ -264,9 +264,16 @@ class ReleaseAddonStepTest(unittest.TestCase):
             self.assertNotEqual(run.returncode, 0, fake)
             self.assertNotIn("built=", out)
 
-    def test_the_checksums_and_upload_wait_for_a_build(self):
+    def test_a_published_add_on_still_gets_the_ready_chrome_zip(self):
+        # 0.8.3: the website's Chrome download is in every release; it replaces
+        # "checksums and upload wait for a build" (an app-only release now
+        # uploads the Chrome zip, never the published Firefox zip)
         text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        self.assertEqual(text.count("if: steps.addon.outputs.built == 'yes'"), 2)
+        m = re.search(r"if: steps\.addon\.outputs\.built == 'no'\n\s+run: (.*)\n", text)
+        self.assertIsNotNone(m, "a step for built=no")
+        self.assertEqual(m.group(1).strip(), "bash tools/build_extension.sh --chrome-only")
+        self.assertNotIn("if: steps.addon.outputs.built == 'yes'", text)
+        self.assertIn("sha256sum dist/*.zip > dist/SHA256SUMS", text)
         self.assertNotIn("lockstep", text)
 
 

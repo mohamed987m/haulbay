@@ -90,7 +90,7 @@ class ExtensionBuildTest(unittest.TestCase):
         root = self.tmp / "copy"
         (root / "tools").mkdir(parents=True)
         (root / "app").mkdir()
-        for name in ("build_extension.sh", "bump_version.py"):
+        for name in ("build_extension.sh", "bump_version.py", "chrome_install_guide.txt"):
             shutil.copy2(ROOT / "tools" / name, root / "tools" / name)
         shutil.copytree(ROOT / "extension", root / "extension")
         for rel in ("manifest.json", "chromium/manifest.json"):
@@ -103,7 +103,7 @@ class ExtensionBuildTest(unittest.TestCase):
         r = subprocess.run(build, env=self.env, capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(sorted(p.name for p in self.dist.glob("*.zip")),
-                         ["haulbay-7.7.7.zip", "haulbay-chromium-7.7.7.zip"])
+                         ["haulbay-7.7.7.zip", "haulbay-chrome-7.7.7.zip", "haulbay-chromium-7.7.7.zip"])
         with zipfile.ZipFile(self.dist / "haulbay-7.7.7.zip") as z:
             self.assertEqual(json.loads(z.read("manifest.json"))["version"], "7.7.7")
         # the add-on's own published version is still refused
@@ -165,6 +165,58 @@ class ExtensionBuildTest(unittest.TestCase):
                 self.assertNotIn("README.md", names)
                 self.assertNotIn("chromium/README.md", names)
                 self.assertNotIn("key", json.loads(z.read("manifest.json")))
+
+    @linux_only("the add-on build is a shell script with shell fakes")
+    def test_build_makes_a_ready_chrome_zip_with_the_folder_and_a_guide(self):
+        """The website downloads a ready Chrome
+        package: one zip holding the install guide and the folder Chrome
+        loads (the unpacked test folder, with the test key)."""
+        r = self._run_build()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        v = current_version()
+        top = f"haulbay-chrome-{v}"
+        out = self.dist / f"{top}.zip"
+        self.assertTrue((self.dist / f"{top}.zip.sha256").is_file())
+        folder = self.dist / f"haulbay-chromium-{v}"
+        with zipfile.ZipFile(out) as z:
+            names = z.namelist()
+            guide = z.read("HOW-TO-INSTALL.txt").decode()
+            manifest = json.loads(z.read(f"{top}/manifest.json"))
+        self.assertEqual(sorted(n for n in names if n != "HOW-TO-INSTALL.txt"),
+                         sorted(f"{top}/" + p.relative_to(folder).as_posix()
+                                for p in folder.rglob("*") if p.is_file()))
+        self.assertEqual(manifest, json.loads((folder / "manifest.json").read_text()))
+        self.assertIn("key", manifest)
+        for step in ("chrome://extensions", "Developer mode", "Load unpacked", top, "Allow"):
+            self.assertIn(step, guide)
+
+    @linux_only("the add-on build is a shell script with shell fakes")
+    def test_chrome_only_builds_the_ready_zip_even_for_a_published_version(self):
+        """The Chrome package is not on addons.mozilla.org, so an app release
+        whose add-on version is already published still gets it; nothing
+        meant for a store is made."""
+        v = current_version()
+        ext = self.tmp / "extension"
+        shutil.copytree(ROOT / "extension", ext)
+        (ext / "chromium" / "public_key.txt").write_text("TESTKEYONLY0123\n")
+        self.env["HAULBAY_EXT"] = str(ext)
+        self.releases.write_text(f"# Releases\n\n## Published\n\n- {v} - uploaded\n")
+        self.dist.mkdir()
+        (self.dist / f"haulbay-{v}.zip").write_bytes(b"the zip sent to the store")  # left alone
+        build = ["bash", str(BUILD), "--chrome-only"]
+        r = subprocess.run(build, cwd=str(ROOT), env=self.env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(p.name for p in self.dist.glob("*.zip*")),
+                         [f"haulbay-{v}.zip", f"haulbay-chrome-{v}.zip", f"haulbay-chrome-{v}.zip.sha256"])
+        self.assertEqual((self.dist / f"haulbay-{v}.zip").read_bytes(), b"the zip sent to the store")
+        with zipfile.ZipFile(self.dist / f"haulbay-chrome-{v}.zip") as z:
+            self.assertEqual(json.loads(z.read(f"haulbay-chrome-{v}/manifest.json"))["key"],
+                             "TESTKEYONLY0123")
+        self.assertIn("is already published", self._run_build().stderr)
+        r = subprocess.run(build[:2] + ["--chrome-onyl"], cwd=str(ROOT), env=self.env,
+                           capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("unknown option", r.stderr)
 
     def test_the_chromium_folder_says_which_folder_loads(self):
         # a 0.8.0 test: extension/chromium itself cannot be loaded

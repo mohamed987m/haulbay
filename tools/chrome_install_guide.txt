@@ -1,0 +1,28 @@
+Haulbay for Chrome: how to install (by hand, until it is in the Chrome Web Store)
+
+Chrome 148 or newer. Only Chrome is tested; other Chrome-family browsers may
+work but are not checked.
+
+1. Install the Haulbay app first and start it once
+   (https://haulbay.pages.dev/install/).
+
+2. Unzip this file. Keep the folder {folder} somewhere it can stay
+   (for example your Documents folder): Chrome loads the add-on from it
+   every time, so do not delete or move it afterwards.
+
+3. In Chrome, open the address  chrome://extensions
+
+4. Switch on "Developer mode" (top right).
+
+5. Click "Load unpacked" and choose the folder {folder}
+   (the folder that holds manifest.json, not this text file).
+
+6. Chrome opens a one-time notice from Haulbay. Choose "Allow". Until you do,
+   the add-on does not connect to the app and catches nothing.
+
+Chrome shows a warning for add-ons loaded this way; that is expected.
+
+To update: remove Haulbay from chrome://extensions, then repeat steps 2 to 6
+with the new zip.
+
+Help: https://haulbay.pages.dev/chrome/

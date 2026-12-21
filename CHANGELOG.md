@@ -6,6 +6,9 @@
 
 - A contact address, haulbay@proton.me, in the README, the privacy notice
   and on the website.
+- A ready Chrome package, `haulbay-chrome-<version>.zip`, in every release:
+  the folder Chrome loads plus `HOW-TO-INSTALL.txt`. The website's Chrome
+  buttons download it directly; no build from source is needed.
 
 ## 0.8.2
 

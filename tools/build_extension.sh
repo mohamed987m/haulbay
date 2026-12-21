@@ -6,11 +6,20 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EXT="${HAULBAY_EXT:-$ROOT/extension}"
 DIST="${HAULBAY_DIST:-$ROOT/dist}"
 RELEASES="${HAULBAY_RELEASES:-$ROOT/docs/RELEASES.md}"
+# --chrome-only: just the ready Chrome package (haulbay-chrome-<v>.zip). It is
+# not on addons.mozilla.org, so the published-version check does not apply.
+CHROME_ONLY=0
 
 die() {
   echo "build_extension: $*" >&2
   exit 1
 }
+
+case "${1:-}" in
+  "") ;;
+  --chrome-only) CHROME_ONLY=1 ;;
+  *) die "unknown option: $1 (the only option is --chrome-only)" ;;
+esac
 
 [ -f "$EXT/chromium/manifest.json" ] \
   || die "missing $EXT/chromium/manifest.json (the Chrome-family package's manifest)"
@@ -19,7 +28,9 @@ die() {
 VERSION="$(python3 "$ROOT/tools/bump_version.py" --root "$ROOT" --check --addon)" \
   || die "the add-on manifests disagree or a version is not MAJOR.MINOR.PATCH"
 
-if [ -f "$RELEASES" ]; then
+if [ "$CHROME_ONLY" = 1 ]; then
+  :
+elif [ -f "$RELEASES" ]; then
   python3 - "$RELEASES" "$VERSION" <<'PY' || exit 2
 import re
 import sys
@@ -53,7 +64,9 @@ else
   WEB_EXT_CMD=""
 fi
 
-if [ -n "$WEB_EXT_CMD" ]; then
+if [ "$CHROME_ONLY" = 1 ]; then
+  :   # web-ext lints the Firefox add-on, which this mode does not build
+elif [ -n "$WEB_EXT_CMD" ]; then
   echo "==> web-ext lint"
   if ! "$WEB_EXT_CMD" lint --source-dir "$EXT" --ignore-files "chromium/**" --output text; then
     die "web-ext lint reported errors; fix them before building"
@@ -65,20 +78,24 @@ fi
 
 OUT="$DIST/haulbay-$VERSION.zip"
 CHROMIUM="$DIST/haulbay-chromium-$VERSION"
+READY="$DIST/haulbay-chrome-$VERSION.zip"
 mkdir -p "$DIST"
-rm -rf "$OUT" "$OUT.sha256" "$CHROMIUM.zip" "$CHROMIUM.zip.sha256" "$CHROMIUM"
+rm -rf "$CHROMIUM" "$READY" "$READY.sha256"
+# --chrome-only leaves a Firefox or store zip already in dist/ alone
+[ "$CHROME_ONLY" = 1 ] || rm -rf "$OUT" "$OUT.sha256" "$CHROMIUM.zip" "$CHROMIUM.zip.sha256"
 echo "==> packaging $VERSION"
 # Firefox: the folder as it is, without the Chromium-only chromium/ folder.
 # Chromium: the same files, with chromium/* at the root in
 # place of Firefox's manifest.json; also unpacked, as Chrome loads a folder.
-python3 - "$EXT" "$OUT" "$CHROMIUM" <<'PY'
+python3 - "$EXT" "$OUT" "$CHROMIUM" "$READY" "$ROOT/tools/chrome_install_guide.txt" "$CHROME_ONLY" <<'PY'
 import os
 import shutil
 import sys
 import zipfile
 from pathlib import Path
 
-source, out, chromium = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+source, out, chromium, ready = (Path(a) for a in sys.argv[1:5])
+guide, chrome_only = Path(sys.argv[5]), sys.argv[6] == "1"
 skip = {"STORE.md", "STORE_chromium.md",    # the listing packs
         "chromium/README.md", "chromium/public_key.txt"}   # notes for people
 files = {}
@@ -100,8 +117,9 @@ def pack(target, chosen):
             archive.write(path, name)
 
 
-pack(out, firefox)
-pack(chromium.with_name(chromium.name + ".zip"), other)
+if not chrome_only:
+    pack(out, firefox)
+    pack(chromium.with_name(chromium.name + ".zip"), other)
 for name, path in other.items():
     (chromium / name).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(path, chromium / name)
@@ -113,7 +131,17 @@ if key.is_file():
     manifest = json.loads((chromium / "manifest.json").read_text())
     manifest["key"] = "".join(key.read_text().split())
     (chromium / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+# 0.8.3: the website's Chrome download: the install guide plus the folder
+# Chrome loads, renamed so the user sees what it is
+top = ready.stem
+with zipfile.ZipFile(ready, "w", zipfile.ZIP_DEFLATED) as archive:
+    archive.writestr("HOW-TO-INSTALL.txt", guide.read_text().replace("{folder}", top))
+    for path in sorted(p for p in chromium.rglob("*") if p.is_file()):
+        archive.write(path, f"{top}/{path.relative_to(chromium).as_posix()}")
 PY
+( cd "$DIST" && sha256sum "$(basename "$READY")" > "$(basename "$READY").sha256" )
+echo "$READY"
+if [ "$CHROME_ONLY" = 1 ]; then exit 0; fi
 ( cd "$DIST" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256" \
              && sha256sum "$(basename "$CHROMIUM").zip" > "$(basename "$CHROMIUM").zip.sha256" )
 echo "$CHROMIUM.zip"

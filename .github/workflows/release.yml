@@ -47,11 +47,14 @@ jobs:
             cat build.err >&2
             exit 1
           fi
+      - name: the ready Chrome zip (also when the add-on version is published)
+        # 0.8.3: the website's Chrome download is in every release; it is not
+        # on addons.mozilla.org, so a published add-on version still gets it
+        if: steps.addon.outputs.built == 'no'
+        run: bash tools/build_extension.sh --chrome-only
       - name: checksums
-        if: steps.addon.outputs.built == 'yes'
         run: sha256sum dist/*.zip > dist/SHA256SUMS
-      - if: steps.addon.outputs.built == 'yes'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extension
           # files only: dist/ also holds the unpacked Chromium folder
